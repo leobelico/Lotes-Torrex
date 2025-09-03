@@ -783,7 +783,7 @@ document.querySelector('.map-btn').addEventListener('click', function() {
   // Almacenar datos necesarios en localStorage
   localStorage.setItem('lotesRecomendados', JSON.stringify(combinacionSeleccionada.lotes));
   localStorage.setItem('clienteId', datosPersonales.id);
-  
+  localStorage.setItem('cotizacionId', combinacionSeleccionada.id); // Aquí deberías asignar el ID real de la cotización si lo tienes
   // Redirigir a la página del mapa
   window.location.href = 'deteccion.html';
 });

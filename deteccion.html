@@ -8,7 +8,7 @@
         body {
             font-family: 'Arial', sans-serif;
             margin: 0;
-            padding: 0;
+            padding: 20px;
             background-color: #f5f5f5;
         }
         
@@ -59,21 +59,22 @@
             z-index: 2;
         }
         
-        area {
-            cursor: pointer;
-            outline: none;
-        }
-        
         .apartado {
-            fill: rgba(255, 193, 7, 0.5);
+            fill: rgba(255, 193, 7, 0.3);
             stroke: #FFC107;
-            stroke-width: 3;
+            stroke-width: 2;
         }
         
         .vendido {
-            fill: rgba(244, 67, 54, 0.5);
+            fill: rgba(244, 67, 54, 0.3);
             stroke: #F44336;
-            stroke-width: 3;
+            stroke-width: 2;
+        }
+        
+        .recomendado {
+            fill: rgba(76, 175, 80, 0.3);
+            stroke: #4CAF50;
+            stroke-width: 2;
         }
         
         .modal {
@@ -163,12 +164,9 @@
         
         @keyframes spin {
             0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+           100% { transform: rotate(360deg); }
         }
-        #lote-overlay {
-    pointer-events: none;
-}
-        /* Estilo para el tooltip */
+        
         .lote-tooltip {
             position: absolute;
             background: rgba(0, 0, 0, 0.8);
@@ -180,67 +178,136 @@
             z-index: 100;
             display: none;
         }
+        
+        .debug-panel {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            width: 300px;
+            height: 200px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px;
+            font-size: 12px;
+            overflow-y: auto;
+            border-radius: 5px;
+            z-index: 1000;
+        }
+        
+        .debug-toggle {
+            position: fixed;
+            bottom: 10px;
+            right: 320px;
+            padding: 5px 10px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+        
+        .info-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 10;
+            max-width: 300px;
+        }
+        
+        .info-panel h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        
+        .legend {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+        
+        .legend-disponible {
+            background-color: rgba(76, 175, 80, 0.3);
+            border: 1px solid #4CAF50;
+        }
+        
+        .legend-apartado {
+            background-color: rgba(255, 193, 7, 0.3);
+            border: 1px solid #FFC107;
+        }
+        
+        .legend-vendido {
+            background-color: rgba(244, 67, 54, 0.3);
+            border: 1px solid #F44336;
+        }
+
+        .clickable-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+        }
+        
+        .lote-indicator {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border: 2px solid #3498db;
+            border-radius: 4px;
+            pointer-events: none;
+            z-index: 4;
+            display: none;
+        }
     </style>
 </head>
 <body>
     <button class="back-btn" id="backBtn">← Regresar</button>
+    <button class="back-btn" id="simularBtn">Simular Corrida</button>
+    <div class="info-panel">
+        <h3>Lotes Recomendados</h3>
+        <div id="lotes-info">Cargando...</div>
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color legend-disponible"></div>
+                <span>Disponible</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color legend-apartado"></div>
+                <span>Apartado</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color legend-vendido"></div>
+                <span>Vendido</span>
+            </div>
+        </div>
+    </div>
     
     <div class="mapa-container">
-        <img id="mapa-base" src="arcada.png" usemap="#image-map">
+        <img id="mapa-base" src="arcada.png" alt="Mapa de lotes">
         <svg id="lote-overlay" class="lote-overlay"></svg>
-        <map name="image-map">
-            <area target="_self" alt="A2-6-M2" title="A2-6-M2" coords="1439,2523,1814,2671,1885,2507,1533,2382" shape="poly" data-lote="A2-6-M2">
-            <area target="_self" alt="A2-7-M2" title="A2-7-M2" coords="1627,2249,1541,2374,1900,2507,1986,2366" shape="poly" data-lote="A2-7-M2">
-            <area target="_self" alt="A2-8-M2" title="A2-8-M2" coords="1728,2099,1634,2240,1994,2373,2072,2224" shape="poly" data-lote="A2-8-M2">
-            <area target="_self" alt="A2-9-M2" title="A2-9-M2" coords="1814,1965,1728,2106,2072,2231,2166,2075" shape="poly" data-lote="A2-9-M2">
-            <area target="_self" alt="A2-11-M2" title="A2-11-M2" coords="1971,1699,1900,1840,2252,1934,2315,1801" shape="poly" data-lote="A2-11-M2">
-            <area target="_self" alt="A2-12-M2" title="A2-12-M2" coords="2033,1567,1978,1700,2330,1802,2385,1661" shape="poly" data-lote="A2-12-M2">
-            <area target="_self" alt="A2-13-M2" title="A2-13-M2" coords="2119,1433,2033,1574,2401,1652,2471,1519" shape="poly" data-lote="A2-13-M2">
-            <area target="_self" alt="A2-14-M2" title="A2-14-M2" coords="2174,1308,2111,1433,2463,1512,2526,1379" shape="poly" data-lote="A2-14-M2">
-            <area target="_self" alt="A2-15-M2" title="A2-15-M2" coords="2229,1174,2174,1315,2526,1377,2588,1252" shape="poly" data-lote="A2-15-M2">
-            <area target="_self" alt="A2-16-M2" title="A2-16-M2" coords="2291,1043,2237,1176,2604,1255,2635,1114" shape="poly" data-lote="A2-16-M2">
-            <area target="_self" alt="A2-17-M2" title="A2-17-M2" coords="2346,924,2283,1049,2659,1119,2698,994" shape="poly" data-lote="A2-17-M2">
-            <area target="_self" alt="A2-5-M2" title="A2-5-M2" coords="1439,2524,1337,2664,1689,2813,1806,2664" shape="poly" data-lote="A2-5-M2">
-            <area target="_self" alt="A2-4-M2" title="A2-4-M2" coords="1337,2672,1236,2813,1595,2962,1689,2821" shape="poly" data-lote="A2-4-M2">
-            <area target="_self" alt="A2-2-M2" title="A2-2-M2" coords="1126,2964,1009,3097,1353,3277,1478,3120" shape="poly" data-lote="A2-2-M2">
-            <area target="_self" alt="A2-17-M1" title="A2-17-M1" coords="813,3354,540,3667,876,3667" shape="poly" data-lote="A2-17-M1">
-            <area target="_self" alt="A2-17-M1" title="A2-17-M1" coords="813,3347,868,3590,1157,3511" shape="poly" data-lote="A2-17-M1">
-            <area target="_self" alt="A2-16-M1" title="A2-16-M1" coords="461,3768,532,3674,876,3667" shape="poly" data-lote="A2-16-M1">
-            <area target="_self" alt="A2-16-M1" title="A2-16-M1" coords="469,3771,845,3677,891,3966" shape="poly" data-lote="A2-16-M1">
-            <area target="_self" alt="A2-16-M1" title="A2-16-M1" coords="845,3716,891,3974,1056,3763" shape="poly" data-lote="A2-16-M1">
-            <area target="_self" alt="A3-16-M3" title="A3-16-M3" coords="5161,719,5114,978,5278,1017,5341,759" shape="poly" data-lote="A3-16-M3">
-            <area target="_self" alt="A3-17-M3" title="A3-17-M3" coords="5341,745,5278,1019,5466,1050,5505,769" shape="poly" data-lote="A3-17-M3">
-            <area target="_self" alt="A3-18-M3" title="A3-18-M3" coords="5505,784,5450,1042,5638,1089,5685,816" shape="poly" data-lote="A3-18-M3">
-            <area target="_self" alt="A3-13-M5" title="A3-13-M5" coords="2729,1600,2667,1733,3034,1827,3105,1686" shape="poly" data-lote="A3-13-M5">
-            <area target="_self" alt="A3-12-M5" title="A3-12-M5" coords="2667,1735,2604,1868,2964,1970,3034,1821" shape="poly" data-lote="A3-12-M5">
-            <area target="_self" alt="A3-11-M5" title="A3-11-M5" coords="2612,1867,2534,2015,2893,2109,2972,1961" shape="poly" data-lote="A3-11-M5">
-            <area target="_self" alt="A3-10-M5" title="A3-10-M5" coords="2518,2010,2448,2151,2823,2260,2901,2119" shape="poly" data-lote="A3-10-M5">
-            <area target="_self" alt="A3-9-M5" title="A3-9-M5" coords="2440,2151,2369,2284,2737,2409,2815,2260" shape="poly" data-lote="A3-9-M5">
-            <area target="_self" alt="A3-8-M5" title="A3-8-M5" coords="2369,2274,2283,2423,2659,2548,2745,2400" shape="poly" data-lote="A3-8-M5">
-            <area target="_self" alt="A3-7-M5" title="A3-7-M5" coords="2291,2440,2190,2573,2573,2714,2659,2549" shape="poly" data-lote="A3-7-M5">
-            <area target="_self" alt="A3-6-M5" title="A3-6-M5" coords="2190,2578,2104,2711,2479,2860,2565,2704" shape="poly" data-lote="A3-6-M5">
-            <area target="_self" alt="A3-5-M5" title="A3-5-M5" coords="2088,2707,2064,2895,2385,3020,2471,2856" shape="poly" data-lote="A3-5-M5">
-            <area target="_self" alt="A3-4-M5" title="A3-4-M5" coords="2057,2869,1908,3018,2276,3174,2369,3018" shape="poly" data-lote="A3-4-M5">
-            <area target="_self" alt="A3-3-M5" title="A3-3-M5" coords="1900,3020,1814,3168,2174,3333,2268,3176" shape="poly" data-lote="A3-3-M5">
-            <area target="_self" alt="A3-2-M5" title="A3-2-M5" coords="1806,3168,1697,3317,2064,3505,2166,3333" shape="poly" data-lote="A3-2-M5">
-            <area target="_self" alt="A3-1-M5" title="A3-1-M5" coords="1689,3326,1634,3514,1955,3670,2041,3490" shape="poly" data-lote="A3-1-M5">
-            <area target="_self" alt="A1-32-M5" title="A1-32-M5" coords="2565,2698,2495,2847,2862,2995,2956,2831" shape="poly" data-lote="A1-32-M5">
-            <area target="_self" alt="A1-33-M5" title="A1-33-M5" coords="2487,2854,2393,2987,2776,3152,2854,2987" shape="poly" data-lote="A1-33-M5">
-            <area target="_self" alt="A1-34-M5" title="A1-34-M5" coords="2401,3004,2291,3137,2674,3301,2760,3145" shape="poly" data-lote="A1-34-M5">
-            <area target="_self" alt="A1-35-M5" title="A1-35-M5" coords="2291,3154,2198,3310,2573,3467,2675,3310" shape="poly" data-lote="A1-35-M5">
-            <area target="_self" alt="A1-36-M5" title="A1-36-M5" coords="2190,3306,2088,3454,2455,3619,2557,3454" shape="poly" data-lote="A1-36-M5">
-            <area target="_self" alt="A1-17-M6" title="A1-17-M6" coords="4348,1267,4317,1408,4692,1478,4715,1337" shape="poly" data-lote="A1-17-M6">
-            <area target="_self" alt="A1-19-M6" title="A1-19-M6" coords="4278,1529,4231,1670,4614,1748,4653,1615" shape="poly" data-lote="A1-19-M6">
-            <area target="_self" alt="A1-20-M6" title="A1-20-M6" coords="4223,1670,4184,1803,4567,1889,4614,1741" shape="poly" data-lote="A1-20-M6">
-            <area target="_self" alt="A1-21-M6" title="A1-21-M6" coords="4184,1805,4137,1946,4512,2048,4559,1891" shape="poly" data-lote="A1-21-M6">
-            <area target="_self" alt="A2-14-M7" title="A2-14-M7" coords="5341,1666,5318,1791,5802,1900,5826,1760" shape="poly" data-lote="A2-14-M7">
-            <area target="_self" alt="A2-15-M7" title="A2-15-M7" coords="5310,1792,5278,1925,5779,2034,5802,1901" shape="poly" data-lote="A2-15-M7">
-            <area target="_self" alt="A2-16-M7" title="A2-16-M7" coords="5271,1925,5232,2066,5748,2175,5779,2042" shape="poly" data-lote="A2-16-M7">
-            <area target="_self" alt="A2-17-M7" title="A2-17-M7" coords="5239,2066,5192,2191,5716,2324,5748,2191" shape="poly" data-lote="A2-17-M7">
-            <area target="_self" alt="A2-19-M7" title="A2-19-M7" coords="5153,2347,5106,2480,5630,2629,5669,2472" shape="poly" data-lote="A2-19-M7">
-        </map>
+       <!-- <div id="clickable-overlay" class="clickable-overlay"></div> -->
+        <div id="lote-indicator" class="lote-indicator"></div>
     </div>
-  <div class="modal" id="confirmModal">
+
+    <div class="modal" id="confirmModal">
         <div class="modal-content">
             <h2>Confirmar preapartado</h2>
             <p id="modalText">¿Estás seguro que deseas preapartar el lote <strong id="loteIdText"></strong>?</p>
@@ -262,10 +329,9 @@
         <p>Procesando reserva...</p>
     </div>
 
-    <!-- Tooltip para mostrar información del lote -->
     <div class="lote-tooltip" id="loteTooltip"></div>
     
-    <!-- Panel de debug -->
+    <button class="debug-toggle" id="debugToggle">Debug</button>
     <div class="debug-panel" id="debugPanel">
         <h3>Debug Console</h3>
         <div id="debugContent"></div>
@@ -285,9 +351,17 @@
         // Variables globales
         const estadosLotes = {};
         let loteSeleccionado = null;
+        let lotesRecomendados = [];
+        let loteElements = [];
         
         // Elementos del DOM
+        // En la inicialización de elementos del DOM:
+        const simularBtn = document.getElementById('simularBtn');
+
+        // Event listener para el botón de simular
+
         const overlay = document.getElementById('lote-overlay');
+        const clickableOverlay = document.getElementById('clickable-overlay');
         const confirmModal = document.getElementById('confirmModal');
         const loteIdText = document.getElementById('loteIdText');
         const combinacionText = document.getElementById('combinacion');
@@ -299,6 +373,15 @@
         const loadingOverlay = document.getElementById('loadingOverlay');
         const loteTooltip = document.getElementById('loteTooltip');
         const mapaBase = document.getElementById('mapa-base');
+        const debugToggle = document.getElementById('debugToggle');
+        const debugPanel = document.getElementById('debugPanel');
+        const lotesInfo = document.getElementById('lotes-info');
+        const loteIndicator = document.getElementById('lote-indicator');
+        
+        // Toggle debug panel
+        debugToggle.addEventListener('click', () => {
+            debugPanel.style.display = debugPanel.style.display === 'none' ? 'block' : 'none';
+        });
         
         // Función para cambiar estado
         function cambiarEstado(loteId) {
@@ -306,6 +389,14 @@
             
             if (!loteId) {
                 debugLog('Error: No se proporcionó ID de lote');
+                return;
+            }
+            
+            // Verificar si el lote es recomendado
+            const loteBase = loteId.split('-')[0];
+            if (!lotesRecomendados.includes(loteBase)) {
+                debugLog(`Lote ${loteId} no está en la lista de recomendados`);
+                alert(`El lote ${loteId} no está disponible para su selección según su financiamiento.`);
                 return;
             }
             
@@ -326,116 +417,258 @@
         }
         
         // Función para actualizar el overlay
-        async function actualizarOverlay() {
-            try {
-                showLoading();
-                overlay.innerHTML = '';
-                
-                debugLog('Actualizando overlay...');
-                
-                // Obtener reservaciones (simulado para ejemplo)
-                const reservaciones = [];
-                
-                // Actualizar estados locales
-                reservaciones.forEach(res => {
-                    estadosLotes[res.lote_id] = res.estado;
-                });
-                
-                // Procesar áreas del mapa
-                const areas = document.querySelectorAll('map[name="image-map"] area');
-                debugLog(`Encontradas ${areas.length} áreas en el mapa`);
-                
-                areas.forEach(area => {
-                    const loteId = area.getAttribute('data-lote');
-                    const estado = estadosLotes[loteId];
-                    
-                    if (estado === "apartado" || estado === "vendido") {
-                        const polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-                        polygon.setAttribute("points", area.getAttribute('coords'));
-                        polygon.setAttribute("class", estado);
-                        overlay.appendChild(polygon);
-                        debugLog(`Dibujando polígono para lote ${loteId} (${estado})`);
-                    }
-                });
-            } catch (error) {
-                debugLog(`Error al actualizar overlay: ${error.message}`);
-                console.error('Error al actualizar overlay:', error);
-            } finally {
-                hideLoading();
-            }
+async function actualizarOverlay() {
+    try {
+        showLoading();
+        overlay.innerHTML = '';
+        loteElements = [];
+        
+        debugLog('Actualizando overlay...');
+        
+        // Obtener lotes recomendados desde localStorage
+        const lotesRecomendadosStr = localStorage.getItem('lotesRecomendados');
+        if (lotesRecomendadosStr) {
+            lotesRecomendados = JSON.parse(lotesRecomendadosStr);
+            debugLog(`Lotes recomendados: ${lotesRecomendados.join(', ')}`);
+            
+            // Actualizar panel de información
+            lotesInfo.innerHTML = lotesRecomendados.map(lote => 
+                `<div>Lote ${lote}</div>`).join('');
+        } else {
+            debugLog('No se encontraron lotes recomendados en localStorage');
+            lotesInfo.innerHTML = 'No hay lotes recomendados';
         }
         
-        // Función para guardar la reserva
-        async function guardarReserva() {
-            try {
-                showLoading();
+        // Obtener reservaciones (simulado para ejemplo)
+        const reservaciones = [];
+        
+        // Actualizar estados locales
+        reservaciones.forEach(res => {
+            estadosLotes[res.lote_id] = res.estado;
+        });
+        
+        // Definir las áreas manualmente (coordenadas de los lotes)
+        const areas = [
+                    { id: "A2-6-M2", coords: [1439,2523,1814,2671,1885,2507,1533,2382] },
+                    { id: "A2-7-M2", coords: [1627,2249,1541,2374,1900,2507,1986,2366] },
+                    { id: "A2-8-M2", coords: [1728,2099,1634,2240,1994,2373,2072,2224] },
+                    { id: "A2-9-M2", coords: [1814,1965,1728,2106,2072,2231,2166,2075] },
+                    { id: "A2-11-M2", coords: [1971,1699,1900,1840,2252,1934,2315,1801] },
+                    { id: "A2-12-M2", coords: [2033,1567,1978,1700,2330,1802,2385,1661] },
+                    { id: "A2-13-M2", coords: [2119,1433,2033,1574,2401,1652,2471,1519] },
+                    { id: "A2-14-M2", coords: [2174,1308,2111,1433,2463,1512,2526,1379] },
+                    { id: "A2-15-M2", coords: [2229,1174,2174,1315,2526,1377,2588,1252] },
+                    { id: "A2-16-M2", coords: [2291,1043,2237,1176,2604,1255,2635,1114] },
+                    { id: "A2-17-M2", coords: [2346,924,2283,1049,2659,1119,2698,994] },
+                    { id: "A2-5-M2", coords: [1439,2524,1337,2664,1689,2813,1806,2664] },
+                    { id: "A2-4-M2", coords: [1337,2672,1236,2813,1595,2962,1689,2821] },
+                    { id: "A2-2-M2", coords: [1126,2964,1009,3097,1353,3277,1478,3120] },
+                    { id: "A2-17-M1", coords: [813,3354,540,3667,876,3667] },
+                    { id: "A2-17-M1", coords: [813,3347,868,3590,1157,3511] },
+                    { id: "A2-16-M1", coords: [461,3768,532,3674,876,3667] },
+                    { id: "A2-16-M1", coords: [469,3771,845,3677,891,3966] },
+                    { id: "A2-16-M1", coords: [845,3716,891,3974,1056,3763] },
+                    { id: "A3-16-M3", coords: [5161,719,5114,978,5278,1017,5341,759] },
+                    { id: "A3-17-M3", coords: [5341,745,5278,1019,5466,1050,5505,769] },
+                    { id: "A3-18-M3", coords: [5505,784,5450,1042,5638,1089,5685,816] },
+                    { id: "A3-13-M5", coords: [2729,1600,2667,1733,3034,1827,3105,1686] },
+                    { id: "A3-12-M5", coords: [2667,1735,2604,1868,2964,1970,3034,1821] },
+                    { id: "A3-11-M5", coords: [2612,1867,2534,2015,2893,2109,2972,1961] },
+                    { id: "A3-10-M5", coords: [2518,2010,2448,2151,2823,2260,2901,2119] },
+                    { id: "A3-9-M5", coords: [2440,2151,2369,2284,2737,2409,2815,2260] },
+                    { id: "A3-8-M5", coords: [2369,2274,2283,2423,2659,2548,2745,2400] },
+                    { id: "A3-7-M5", coords: [2291,2440,2190,2573,2573,2714,2659,2549] },
+                    { id: "A3-6-M5", coords: [2190,2578,2104,2711,2479,2860,2565,2704] },
+                    { id: "A3-5-M5", coords: [2088,2707,2064,2895,2385,3020,2471,2856] },
+                    { id: "A3-4-M5", coords: [2057,2869,1908,3018,2276,3174,2369,3018] },
+                    { id: "A3-3-M5", coords: [1900,3020,1814,3168,2174,3333,2268,3176] },
+                    { id: "A3-2-M5", coords: [1806,3168,1697,3317,2064,3505,2166,3333] },
+                    { id: "A3-1-M5", coords: [1689,3326,1634,3514,1955,3670,2041,3490] },
+                    { id: "A1-32-M5", coords: [2565,2698,2495,2847,2862,2995,2956,2831] },
+                    { id: "A1-33-M5", coords: [2487,2854,2393,2987,2776,3152,2854,2987] },
+                    { id: "A1-34-M5", coords: [2401,3004,2291,3137,2674,3301,2760,3145] },
+                    { id: "A1-35-M5", coords: [2291,3154,2198,3310,2573,3467,2675,3310] },
+                    { id: "A1-36-M5", coords: [2190,3306,2088,3454,2455,3619,2557,3454] },
+                    { id: "A1-17-M6", coords: [4348,1267,4317,1408,4692,1478,4715,1337] },
+                    { id: "A1-19-M6", coords: [4278,1529,4231,1670,4614,1748,4653,1615] },
+                    { id: "A1-20-M6", coords: [4223,1670,4184,1803,4567,1889,4614,1741] },
+                    { id: "A1-21-M6", coords: [4184,1805,4137,1946,4512,2048,4559,1891] },
+                    { id: "A2-14-M7", coords: [5341,1666,5318,1791,5802,1900,5826,1760] },
+                    { id: "A2-15-M7", coords: [5310,1792,5278,1925,5779,2034,5802,1901] },
+                    { id: "A2-16-M7", coords: [5271,1925,5232,2066,5748,2175,5779,2042] },
+                    { id: "A2-17-M7", coords: [5239,2066,5192,2191,5716,2324,5748,2191] },
+                    { id: "A2-19-M7", coords: [5153,2347,5106,2480,5630,2629,5669,2472] }
+                ];
                 
-                if (!loteSeleccionado) {
-                    throw new Error("No se ha seleccionado ningún lote");
+                 debugLog(`Procesando ${areas.length} áreas`);
+        
+        // Procesar áreas
+        areas.forEach(areaData => {
+            const loteId = areaData.id;
+            const loteBase = loteId.split('-')[0];
+            const estado = estadosLotes[loteId];
+            const coords = areaData.coords;
+            
+            // Solo procesar lotes con estado o recomendados
+            if (estado === "apartado" || estado === "vendido" || lotesRecomendados.includes(loteBase)) {
+                // Dibujar en SVG
+                const polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+                polygon.setAttribute("points", coords.join(','));
+                
+                if (estado === "apartado") {
+                    polygon.setAttribute("class", "apartado");
+                    debugLog(`Dibujando polígono para lote ${loteId} (apartado)`);
+                } else if (estado === "vendido") {
+                    polygon.setAttribute("class", "vendido");
+                    debugLog(`Dibujando polígono para lote ${loteId} (vendido)`);
+                } else if (lotesRecomendados.includes(loteBase)) {
+                    polygon.setAttribute("class", "recomendado");
+                    debugLog(`Dibujando polígono para lote ${loteId} (recomendado)`);
+                    
+                    // Hacer los polígonos recomendados clickables
+                    polygon.style.pointerEvents = 'auto';
+                    polygon.style.cursor = 'pointer';
+                    polygon.dataset.lote = loteId;
+                    
+                    loteElements.push(polygon);
                 }
                 
-                debugLog(`Iniciando reserva para lote: ${loteSeleccionado}`);
-                
-                // Extraer componentes del lote
-                const [combinacion, numeroLote, zona] = loteSeleccionado.split('-');
-                
-                // Simulación de llamada a API
-                debugLog('Simulando guardado en API...');
-                await new Promise(resolve => setTimeout(resolve, 1000)); // Simular delay
-                
-                // Actualizar vista
-                estadosLotes[loteSeleccionado] = 'apartado';
-                await actualizarOverlay();
-                
-                debugLog(`Lote ${loteSeleccionado} marcado como apartado`);
-                alert(`¡Lote ${loteSeleccionado} preapartado con éxito!`);
-                confirmModal.style.display = 'none';
-            } catch (error) {
-                debugLog(`Error en guardarReserva: ${error.message}`);
-                console.error('Error:', error);
-                alert(`Error: ${error.message}`);
-            } finally {
-                hideLoading();
+                overlay.appendChild(polygon);
             }
+        });
+        
+        // Asignar eventos a los elementos SVG
+        asignarEventosAreas();
+        
+    } catch (error) {
+        debugLog(`Error al actualizar overlay: ${error.message}`);
+        console.error('Error al actualizar overlay:', error);
+    } finally {
+        hideLoading();
+    }
+}
+        
+        // Función para guardar la reserva
+// Función para guardar la reserva en la BD
+async function guardarReserva() {
+    try {
+        showLoading();
+        
+        if (!loteSeleccionado) {
+            throw new Error("No se ha seleccionado ningún lote");
         }
+        
+        debugLog(`Iniciando reserva para lote: ${loteSeleccionado}`);
+        
+        // Obtener datos del cliente desde localStorage
+        const clienteId = localStorage.getItem('clienteId');
+        const cotizacionId = localStorage.getItem('cotizacionId');
+        
+        // Depuración: ver qué valores se están recuperando
+        debugLog(`Cliente ID desde localStorage: ${clienteId}`);
+        debugLog(`Cotización ID desde localStorage: ${cotizacionId}`);
+        
+        if (!clienteId || !cotizacionId || clienteId === 'null' || cotizacionId === 'null') {
+            throw new Error("No se encontró información completa del cliente. Regrese al formulario inicial.");
+        }
+        
+        // Convertir a números (por si se guardaron como strings)
+        const clienteIdNum = parseInt(clienteId);
+        const cotizacionIdNum = parseInt(cotizacionId);
+        
+        if (isNaN(clienteIdNum) || isNaN(cotizacionIdNum)) {
+            throw new Error("IDs de cliente o cotización inválidos. Regrese al formulario inicial.");
+        }
+        
+        // Enviar reserva al servidor
+        const response = await fetch('http://localhost:3000/api/reservaciones', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                cliente_id: clienteIdNum,
+                lote_id: loteSeleccionado,
+                estado: 'apartado'
+            })
+        });
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Error al guardar la reserva');
+        }
+        
+        // Actualizar vista
+        estadosLotes[loteSeleccionado] = 'apartado';
+        await actualizarOverlay();
+        
+        debugLog(`Lote ${loteSeleccionado} marcado como apartado`);
+        alert(`¡Lote ${loteSeleccionado} preapartado con éxito!`);
+        confirmModal.style.display = 'none';
+        
+        // Habilitar el botón de simular corrida
+        simularBtn.style.display = 'block';
+        simularBtn.addEventListener('click', () => {
+            // Guardar el lote seleccionado en localStorage
+            localStorage.setItem('loteSeleccionado', loteSeleccionado);
+            // Guardar los IDs correctamente en localStorage
+            localStorage.setItem('clienteId', clienteId.toString());
+            localStorage.setItem('cotizacionId', cotizacionId.toString());
+            // Redirigir a la página de corrida
+            window.location.href = 'corrida.html';
+        });
+        
+    } catch (error) {
+        debugLog(`Error en guardarReserva: ${error.message}`);
+        console.error('Error:', error);
+        alert(`Error: ${error.message}`);
+    } finally {
+        hideLoading();
+    }
+}
         
         // Mostrar/ocultar loading
         function showLoading() { 
             loadingOverlay.style.display = 'flex'; 
             debugLog('Mostrando loading...');
         }
+        
         function hideLoading() { 
             loadingOverlay.style.display = 'none'; 
             debugLog('Ocultando loading...');
         }
         
         // Ajustar tamaño del overlay
-        function ajustarOverlay() {
-            debugLog('Ajustando overlay...');
-            const img = document.getElementById('mapa-base');
-            if (img && overlay) {
-                const width = img.naturalWidth || img.width;
-                const height = img.naturalHeight || img.height;
-                
-                debugLog(`Tamaño de imagen: ${width}x${height}`);
-                
-                overlay.setAttribute('viewBox', `0 0 ${width} ${height}`);
-                overlay.style.width = img.offsetWidth + 'px';
-                overlay.style.height = img.offsetHeight + 'px';
-                
-                debugLog(`Overlay configurado a: ${img.offsetWidth}x${img.offsetHeight}`);
-            } else {
-                debugLog('Error: No se encontró la imagen o el overlay');
-            }
+    function ajustarOverlay() {
+        debugLog('Ajustando overlay...');
+        const img = document.getElementById('mapa-base');
+        if (img && overlay) {
+            const width = img.naturalWidth || img.width;
+            const height = img.naturalHeight || img.height;
+            
+            debugLog(`Tamaño de imagen: ${width}x${height}`);
+            
+            overlay.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            overlay.style.width = img.offsetWidth + 'px';
+            overlay.style.height = img.offsetHeight + 'px';
+            
+            debugLog(`Overlay configurado a: ${img.offsetWidth}x${img.offsetHeight}`);
+        } else {
+            debugLog('Error: No se encontró la imagen o el overlay');
         }
+    }
         
         // Mostrar tooltip con información del lote
         function mostrarTooltip(event, loteId) {
-            loteTooltip.textContent = loteId;
+            const loteBase = loteId.split('-')[0];
+            const esRecomendado = lotesRecomendados.includes(loteBase);
+            const estado = estadosLotes[loteId] || (esRecomendado ? 'disponible' : 'no disponible');
+            
+            loteTooltip.textContent = `${loteId} - ${estado.toUpperCase()}`;
             loteTooltip.style.display = 'block';
             loteTooltip.style.left = (event.pageX + 10) + 'px';
             loteTooltip.style.top = (event.pageY + 10) + 'px';
-            debugLog(`Tooltip mostrado para lote: ${loteId}`);
+            debugLog(`Tooltip mostrado para lote: ${loteId} (${estado})`);
         }
         
         // Ocultar tooltip
@@ -444,69 +677,117 @@
             debugLog('Tooltip ocultado');
         }
         
-        // Asignar eventos a las áreas
-        function asignarEventosAreas() {
-            debugLog('Asignando eventos a áreas...');
-            const areas = document.querySelectorAll('map[name="image-map"] area');
+        // Resaltar área al pasar el mouse
+        function resaltarArea(element) {
+            const coords = element.dataset.coords.split(',').map(Number);
             
-            if (areas.length === 0) {
-                debugLog('Error: No se encontraron áreas en el mapa');
+            let minX = Infinity, minY = Infinity, maxX = 0, maxY = 0;
+            
+            for (let i = 0; i < coords.length; i += 2) {
+                const x = coords[i];
+                const y = coords[i + 1];
+                
+                minX = Math.min(minX, x);
+                minY = Math.min(minY, y);
+                maxX = Math.max(maxX, x);
+                maxY = Math.max(maxY, y);
+            }
+            
+            const width = maxX - minX;
+            const height = maxY - minY;
+            
+            loteIndicator.style.display = 'block';
+            loteIndicator.style.left = `${minX}px`;
+            loteIndicator.style.top = `${minY}px`;
+            loteIndicator.style.width = `${width}px`;
+            loteIndicator.style.height = `${height}px`;
+        }
+        
+        // Ocultar resaltado de área
+        function ocultarResaltadoArea() {
+            loteIndicator.style.display = 'none';
+        }
+        
+  
+        // Función para depurar localStorage
+function debugLocalStorage() {
+    debugLog('=== DEPURACIÓN LOCALSTORAGE ===');
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        const value = localStorage.getItem(key);
+        debugLog(`${key}: ${value}`);
+    }
+    debugLog('===============================');
+}
+
+// Llamar a esta función al inicio para ver qué hay en localStorage
+debugLocalStorage();
+// Asignar eventos a las áreas
+function asignarEventosAreas() {
+    debugLog('Asignando eventos a áreas...');
+    
+    if (loteElements.length === 0) {
+        debugLog('Error: No se encontraron áreas clickables');
+        return;
+    }
+    
+    debugLog(`Encontradas ${loteElements.length} áreas para asignar eventos`);
+    
+    loteElements.forEach((element, index) => {
+        const loteId = element.dataset.lote;
+        const loteBase = loteId.split('-')[0];
+        const esRecomendado = lotesRecomendados.includes(loteBase);
+        
+        debugLog(`Procesando área ${index + 1}: ${loteId} (${esRecomendado ? 'recomendado' : 'no recomendado'})`);
+        
+        // Click para preapartar
+        element.addEventListener('click', function(e) {
+            e.preventDefault();
+            debugLog(`Click en área: ${loteId}`);
+            
+            if (!esRecomendado) {
+                debugLog(`Lote ${loteId} no es recomendado, mostrando alerta`);
+                alert(`El lote ${loteId} no está disponible para su selección según su financiamiento.`);
                 return;
             }
             
-            debugLog(`Encontradas ${areas.length} áreas para asignar eventos`);
-            
-            areas.forEach((area, index) => {
-                const loteId = area.getAttribute('data-lote');
-                debugLog(`Procesando área ${index + 1}: ${loteId}`);
-                
-                // Click para preapartar
-                area.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    debugLog(`Click en área: ${loteId}`);
-                    cambiarEstado(loteId);
-                });
-                
-                // Mouse enter para tooltip
-                area.addEventListener('mouseenter', function(e) {
-                    debugLog(`Mouse enter en área: ${loteId}`);
-                    mostrarTooltip(e, loteId);
-                    
-                    // Resaltar área
-                    this.style.cursor = 'pointer';
-                    this.style.outline = '2px solid rgba(0,0,0,0.3)';
-                });
-                
-                // Mouse leave para ocultar tooltip
-                area.addEventListener('mouseleave', function() {
-                    debugLog(`Mouse leave en área: ${loteId}`);
-                    ocultarTooltip();
-                    this.style.outline = 'none';
-                });
-                
-                // Mover tooltip con el mouse
-                area.addEventListener('mousemove', function(e) {
-                    loteTooltip.style.left = (e.pageX + 10) + 'px';
-                    loteTooltip.style.top = (e.pageY + 10) + 'px';
-                });
-            });
-            
-            debugLog('Eventos asignados correctamente');
-        }
+            cambiarEstado(loteId);
+        });
         
+        // Mouse enter para tooltip
+        element.addEventListener('mouseenter', function(e) {
+            debugLog(`Mouse enter en área: ${loteId}`);
+            mostrarTooltip(e, loteId);
+            
+            // Resaltar área cambiando el grosor del borde
+            this.style.strokeWidth = '4';
+        });
+        
+        // Mouse leave para ocultar tooltip
+        element.addEventListener('mouseleave', function() {
+            debugLog(`Mouse leave en área: ${loteId}`);
+            ocultarTooltip();
+            
+            // Restaurar grosor normal del borde
+            this.style.strokeWidth = '2';
+        });
+        
+        // Mover tooltip con el mouse
+        element.addEventListener('mousemove', function(e) {
+            loteTooltip.style.left = (e.pageX + 10) + 'px';
+            loteTooltip.style.top = (e.pageY + 10) + 'px';
+        });
+    });
+    
+    debugLog('Eventos asignados correctamente');
+}
         // Verificar si el mapa está cargado correctamente
         function verificarMapa() {
             debugLog('Verificando mapa...');
             const img = document.getElementById('mapa-base');
-            const map = document.querySelector('map[name="image-map"]');
             
             if (!img) {
                 debugLog('Error: No se encontró la imagen del mapa');
-                return false;
-            }
-            
-            if (!map) {
-                debugLog('Error: No se encontró el elemento map');
                 return false;
             }
             
@@ -547,19 +828,16 @@
                 img.onload = function() {
                     debugLog('Imagen del mapa cargada, ajustando overlay...');
                     ajustarOverlay();
-                    asignarEventosAreas();
+                    actualizarOverlay();
                 };
                 
                 if (img.complete) {
                     debugLog('Imagen ya estaba cargada, ajustando overlay inmediatamente');
                     ajustarOverlay();
-                    asignarEventosAreas();
+                    actualizarOverlay();
                 }
                 
                 window.addEventListener('resize', ajustarOverlay);
-                
-                // Cargar datos iniciales
-                await actualizarOverlay();
                 
                 debugLog('Aplicación iniciada correctamente');
             } catch (error) {

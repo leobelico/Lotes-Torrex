@@ -15,7 +15,7 @@ app.use((req, res, next) => {
 app.use(express.json());
 
 // Conexión a la base de datos
-const db = new Database('lotes.db', { verbose: console.log });
+const db = new Database('lotes2.db', { verbose: console.log });
 
 // Creación de tablas
 function inicializarDB() {
@@ -54,8 +54,27 @@ function inicializarDB() {
       lote_id TEXT NOT NULL,
       estado TEXT NOT NULL CHECK (estado IN ('apartado', 'vendido')),
       fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
+      reservado BOOLEAN DEFAULT 0,
+      reservado_hasta DATETIME DEFAULT (DATETIME('now', '+15 minutes')),
       FOREIGN KEY (cliente_id) REFERENCES clientes(id),
       UNIQUE (lote_id)
+    )
+  `).run();
+
+  db.prepare(`
+    CREATE TABLE IF NOT EXISTS corridas (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      cliente_id INTEGER,
+      lote_id TEXT,
+      tamano_lote FLOAT NOT NULL,
+      inversionm2 FLOAT NOT NULL,
+      enganche FLOAT NOT NULL,
+      plazo INTEGER NOT NULL,
+      tasa_anual FLOAT NOT NULL,
+      monto_total FLOAT NOT NULL,
+      pago_mensual FLOAT NOT NULL,
+      fecha_corrida DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (cliente_id) REFERENCES clientes(id)
     )
   `).run();
 }
@@ -109,6 +128,7 @@ app.post('/api/clientes', (req, res) => {
     });
   }
 });
+
 // Guardar cotización
 app.post('/api/cotizaciones', (req, res) => {
   const { cliente_id, enganche, plazo_enganche, plazo_liquidacion, combinacion_id, lotes, creditos } = req.body;
@@ -120,7 +140,7 @@ app.post('/api/cotizaciones', (req, res) => {
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `);
     
-    stmt.run(
+    const resultado = stmt.run(
       cliente_id, 
       enganche, 
       plazo_enganche, 
@@ -130,7 +150,11 @@ app.post('/api/cotizaciones', (req, res) => {
       JSON.stringify(creditos)
     );
     
-    res.json({ success: true });
+    res.json({ 
+      success: true, 
+      id: resultado.lastInsertRowid,
+      message: 'Cotización guardada exitosamente'
+    });
   } catch (error) {
     console.error('Error al guardar cotización:', error);
     res.status(500).json({ error: 'Error al guardar la cotización' });
@@ -210,6 +234,80 @@ app.get('/api/clientes/:id', (req, res) => {
     console.error('Error al obtener cliente:', error);
     res.status(500).json({ error: 'Error al obtener cliente' });
   }
+});
+
+// Obtener cotización por ID
+app.get('/api/cotizaciones/:id', (req, res) => {
+    const cotizacionId = req.params.id;
+    
+    try {
+        const stmt = db.prepare('SELECT * FROM cotizaciones WHERE id = ?');
+        const cotizacion = stmt.get(cotizacionId);
+        
+        if (cotizacion) {
+            // Parsear los campos JSON
+            cotizacion.lotes = JSON.parse(cotizacion.lotes);
+            cotizacion.creditos = JSON.parse(cotizacion.creditos);
+            res.json(cotizacion);
+        } else {
+            res.status(404).json({ error: 'Cotización no encontrada' });
+        }
+    } catch (error) {
+        console.error('Error al obtener cotización:', error);
+        res.status(500).json({ error: 'Error al obtener cotización' });
+    }
+});
+
+// Obtener cotización por cliente ID (NUEVO ENDPOINT)
+app.get('/api/cotizaciones/cliente/:clienteId', (req, res) => {
+    const clienteId = req.params.clienteId;
+    
+    try {
+        const stmt = db.prepare('SELECT * FROM cotizaciones WHERE cliente_id = ? ORDER BY id DESC LIMIT 1');
+        const cotizacion = stmt.get(clienteId);
+        
+        if (cotizacion) {
+            // Parsear los campos JSON
+            cotizacion.lotes = JSON.parse(cotizacion.lotes);
+            cotizacion.creditos = JSON.parse(cotizacion.creditos);
+            res.json(cotizacion);
+        } else {
+            res.status(404).json({ error: 'Cotización no encontrada para este cliente' });
+        }
+    } catch (error) {
+        console.error('Error al obtener cotización por cliente:', error);
+        res.status(500).json({ error: 'Error al obtener cotización' });
+    }
+});
+
+// Guardar corrida
+app.post('/api/corridas', (req, res) => {
+    const { cliente_id, lote_id, tamanoLote, inversionM2, enganchePorcentaje, plazoMeses, tasaAnual, montoTotal, pagoMensual } = req.body;
+    
+    try {
+        const stmt = db.prepare(`
+            INSERT INTO corridas 
+            (cliente_id, lote_id, tamano_lote, inversionm2, enganche, plazo, tasa_anual, monto_total, pago_mensual) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `);
+        
+        stmt.run(
+            cliente_id, 
+            lote_id,
+            tamanoLote,
+            inversionM2,
+            enganchePorcentaje,
+            plazoMeses,
+            tasaAnual,
+            montoTotal,
+            pagoMensual
+        );
+        
+        res.json({ success: true });
+    } catch (error) {
+        console.error('Error al guardar corrida:', error);
+        res.status(500).json({ error: 'Error al guardar la corrida' });
+    }
 });
 
 // Iniciar servidor

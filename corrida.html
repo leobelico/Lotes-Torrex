@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulación de Corrida Financiera</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .back-btn {
+            padding: 10px 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .back-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .resumen-corrida {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .resumen-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+        }
+        
+        .resumen-titulo {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .resumen-valor {
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .total-pagar {
+            grid-column: span 2;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px dashed #ccc;
+        }
+        
+        .corrida-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        
+        .corrida-table th, .corrida-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        .corrida-table th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        
+        .corrida-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .corrida-table tr:hover {
+            background-color: #f1f1f1;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .calculate-btn {
+            padding: 10px 15px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+        
+        .calculate-btn:hover {
+            background-color: #219653;
+        }
+        
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="back-btn" id="backBtn">← Regresar a Mapa</button>
+        
+        <h1>Simulación de Corrida Financiera</h1>
+        
+        <div id="datosCliente">
+            <h2>Datos del Cliente y Lote</h2>
+            <div id="clienteInfo">Cargando...</div>
+        </div>
+        
+        <div id="formularioCorrida" style="display: none;">
+            <h2>Complete los datos para la simulación</h2>
+            <div class="form-group">
+                <label for="tamanoLote">Tamaño del Lote (m²):</label>
+                <input type="number" id="tamanoLote" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label for="inversionM2">Inversión por m² ($):</label>
+                <input type="number" id="inversionM2" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label for="enganchePorcentaje">Enganche (%):</label>
+                <input type="number" id="enganchePorcentaje" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label for="plazoMeses">Plazo Total (Meses):</label>
+                <input type="number" id="plazoMeses" required>
+            </div>
+            <div class="form-group">
+                <label for="tasaAnual">Tasa de Interés Anual (%):</label>
+                <input type="number" id="tasaAnual" step="0.01" required>
+            </div>
+            <button class="calculate-btn" id="calculateBtn">Calcular Corrida</button>
+        </div>
+        
+        <div id="resultadoCorrida" style="display: none;">
+            <div class="resumen-corrida">
+                <div class="resumen-item">
+                    <span class="resumen-titulo">PRIVADA ARACADA</span>
+                    <span class="resumen-valor" id="totalPagar">TOTAL A PAGAR: $0.00</span>
+                </div>
+                <div class="resumen-item">
+                    <span id="manzanaInfo">MANZANA</span>
+                    <span>PAGADO: $-</span>
+                </div>
+                <div class="resumen-item">
+                    <span id="loteInfo">LOTE</span>
+                    <span>POR PAGAR: $0.00</span>
+                </div>
+                <div class="total-pagar" id="totalPagarResumen">
+                    TOTAL A PAGAR: $0.00
+                </div>
+            </div>
+            
+            <table class="corrida-table">
+                <thead>
+                    <tr>
+                        <th>Plazo (Meses)</th>
+                        <th>Saldo Insoluto</th>
+                        <th>Amortización</th>
+                        <th>Intereses</th>
+                        <th>Pago Mensual</th>
+                        <th>Fechas Programadas de Pago</th>
+                    </tr>
+                </thead>
+                <tbody id="corridaBody">
+                    <!-- Los datos de la corrida se insertarán aquí con JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="loading" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Calculando corrida...</p>
+    </div>
+
+    <script>
+        // Variables globales
+        let clienteInfo = {};
+        let loteInfo = {};
+        let cotizacionInfo = {};
+        
+        // Elementos del DOM
+        const backBtn = document.getElementById('backBtn');
+        const clienteInfoDiv = document.getElementById('clienteInfo');
+        const formularioCorrida = document.getElementById('formularioCorrida');
+        const resultadoCorrida = document.getElementById('resultadoCorrida');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const corridaBody = document.getElementById('corridaBody');
+        const totalPagar = document.getElementById('totalPagar');
+        const totalPagarResumen = document.getElementById('totalPagarResumen');
+        const manzanaInfo = document.getElementById('manzanaInfo');
+        const loteInfoSpan = document.getElementById('loteInfo');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        
+        // Función para mostrar/ocultar loading
+        function showLoading() { 
+            loadingOverlay.style.display = 'flex'; 
+        }
+        
+        function hideLoading() { 
+            loadingOverlay.style.display = 'none'; 
+        }
+        
+        // Cargar datos del cliente, lote y cotización
+        async function cargarDatos() {
+            try {
+                showLoading();
+                
+                const clienteId = localStorage.getItem('clienteId');
+                const cotizacionId = localStorage.getItem('cotizacionId');
+                const loteId = localStorage.getItem('loteSeleccionado');
+                
+                if (!clienteId || !cotizacionId || !loteId) {
+                    throw new Error("Datos incompletos. Regrese al formulario inicial.");
+                }
+                
+                // Cargar información del cliente
+                const responseCliente = await fetch(`http://localhost:3000/api/clientes/${clienteId}`);
+                if (!responseCliente.ok) throw new Error('Error al cargar datos del cliente');
+                clienteInfo = await responseCliente.json();
+                
+                // Cargar información de la cotización
+                const responseCotizacion = await fetch(`http://localhost:3000/api/cotizaciones/${cotizacionId}`);
+                if (!responseCotizacion.ok) throw new Error('Error al cargar datos de la cotización');
+                cotizacionInfo = await responseCotizacion.json();
+                
+                // Mostrar información
+                clienteInfoDiv.innerHTML = `
+                    <p><strong>Cliente:</strong> ${clienteInfo.nombre}</p>
+                    <p><strong>Email:</strong> ${clienteInfo.email}</p>
+                    <p><strong>Teléfono:</strong> ${clienteInfo.telefono}</p>
+                    <p><strong>Lote seleccionado:</strong> ${loteId}</p>
+                    <p><strong>Enganche:</strong> ${cotizacionInfo.enganche}%</p>
+                    <p><strong>Plazo de enganche:</strong> ${cotizacionInfo.plazo_enganche} meses</p>
+                    <p><strong>Plazo de liquidación:</strong> ${cotizacionInfo.plazo_liquidacion} meses</p>
+                `;
+                
+                // Mostrar formulario para completar datos
+                formularioCorrida.style.display = 'block';
+                
+                // Prellenar datos si están disponibles
+                document.getElementById('enganchePorcentaje').value = cotizacionInfo.enganche || '';
+                document.getElementById('plazoMeses').value = (cotizacionInfo.plazo_enganche + cotizacionInfo.plazo_liquidacion) || '';
+                
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+                console.error('Error:', error);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Calcular la corrida financiera
+        function calcularCorrida() {
+            try {
+                showLoading();
+                
+                // Obtener valores del formulario
+                const tamanoLote = parseFloat(document.getElementById('tamanoLote').value);
+                const inversionM2 = parseFloat(document.getElementById('inversionM2').value);
+                const enganchePorcentaje = parseFloat(document.getElementById('enganchePorcentaje').value);
+                const plazoMeses = parseInt(document.getElementById('plazoMeses').value);
+                const tasaAnual = parseFloat(document.getElementById('tasaAnual').value);
+                
+                // Validar datos
+                if (!tamanoLote || !inversionM2 || !enganchePorcentaje || !plazoMeses || !tasaAnual) {
+                    throw new Error("Todos los campos son obligatorios");
+                }
+                
+                // Calcular valores base
+                const montoTotal = tamanoLote * inversionM2;
+                const engancheMonto = montoTotal * (enganchePorcentaje / 100);
+                const saldoFinanciar = montoTotal - engancheMonto;
+                const tasaMensual = tasaAnual / 12 / 100;
+                
+                // Calcular pago mensual usando fórmula de amortización
+                const pagoMensual = saldoFinanciar * (tasaMensual * Math.pow(1 + tasaMensual, plazoMeses)) / (Math.pow(1 + tasaMensual, plazoMeses) - 1);
+                
+                // Generar tabla de amortización
+                let saldoInsoluto = saldoFinanciar;
+                let fechaInicio = new Date();
+                fechaInicio.setMonth(fechaInicio.getMonth() + 1); // Primer pago en un mes
+                
+                corridaBody.innerHTML = '';
+                
+                for (let i = 1; i <= plazoMeses; i++) {
+                    const intereses = saldoInsoluto * tasaMensual;
+                    const amortizacion = pagoMensual - intereses;
+                    saldoInsoluto -= amortizacion;
+                    
+                    if (saldoInsoluto < 0) saldoInsoluto = 0;
+                    
+                    // Calcular fecha de pago
+                    const fechaPago = new Date(fechaInicio);
+                    fechaPago.setMonth(fechaInicio.getMonth() + i - 1);
+                    
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${i}</td>
+                        <td>${saldoInsoluto.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })}</td>
+                        <td>${amortizacion.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })}</td>
+                        <td>${intereses.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })}</td>
+                        <td>${pagoMensual.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })}</td>
+                        <td>${fechaPago.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</td>
+                    `;
+                    
+                    corridaBody.appendChild(tr);
+                }
+                
+                // Actualizar resumen
+                totalPagar.textContent = `TOTAL A PAGAR: ${montoTotal.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })}`;
+                totalPagarResumen.textContent = `TOTAL A PAGAR: ${montoTotal.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })}`;
+                
+                // Mostrar resultados
+                formularioCorrida.style.display = 'none';
+                resultadoCorrida.style.display = 'block';
+                
+                // Guardar corrida en BD
+                guardarCorrida({
+                    tamanoLote,
+                    inversionM2,
+                    enganchePorcentaje,
+                    plazoMeses,
+                    tasaAnual,
+                    montoTotal,
+                    pagoMensual
+                });
+                
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+                console.error('Error:', error);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Guardar corrida en la base de datos
+        async function guardarCorrida(datos) {
+            try {
+                const clienteId = localStorage.getItem('clienteId');
+                const loteId = localStorage.getItem('loteSeleccionado');
+                
+                const response = await fetch('http://localhost:3000/api/corridas', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        cliente_id: clienteId,
+                        lote_id: loteId,
+                        ...datos
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Error al guardar la corrida');
+                }
+                
+                console.log('Corrida guardada exitosamente');
+                
+            } catch (error) {
+                console.error('Error al guardar corrida:', error);
+            }
+        }
+        
+        // Event Listeners
+        backBtn.addEventListener('click', () => {
+            window.location.href = 'mapa.html'; // Ajusta según el nombre de tu archivo principal
+        });
+        
+        calculateBtn.addEventListener('click', calcularCorrida);
+        
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', cargarDatos);
+    </script>
+</body>
+</html>
